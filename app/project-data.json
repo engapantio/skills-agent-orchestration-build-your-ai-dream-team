@@ -1,0 +1,32 @@
+{
+  "projects": [
+    {
+      "name": "Atlas onboarding",
+      "owner": "Maya Chen",
+      "status": "Active",
+      "recentActivity": "Completed the first-run flow review; usability testing starts Thursday.",
+      "priority": "High"
+    },
+    {
+      "name": "Insights dashboard",
+      "owner": "Jordan Lee",
+      "status": "At risk",
+      "recentActivity": "Data refresh is delayed while the analytics team resolves an upstream issue.",
+      "priority": "High"
+    },
+    {
+      "name": "Mobile accessibility",
+      "owner": "Sam Rivera",
+      "status": "Planned",
+      "recentActivity": "Scope and success measures are ready for the next planning session.",
+      "priority": "Medium"
+    },
+    {
+      "name": "Knowledge base refresh",
+      "owner": "Alex Morgan",
+      "status": "Blocked",
+      "recentActivity": "Waiting on updated support content before migration can begin.",
+      "priority": "Low"
+    }
+  ]
+}

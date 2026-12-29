@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A quick view of project ownership, status, priority, and recent activity."
+    />
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="dashboard">
+      <header class="dashboard-header">
+        <p class="eyebrow">Mona's team · Project overview</p>
+        <h1>Project Pulse</h1>
+        <p class="dashboard-description">
+          See what the team is building, who owns it, and where attention is
+          needed.
+        </p>
+        <p id="dashboard-message" role="status" aria-live="polite">
+          Loading project data…
+        </p>
+      </header>
+
+      <section
+        id="project-list"
+        class="project-grid"
+        aria-label="Projects"
+        aria-busy="true"
+      ></section>
+    </main>
+
+    <script>
+      const message = document.querySelector("#dashboard-message");
+      const projectList = document.querySelector("#project-list");
+
+      function setError(text) {
+        message.textContent = text;
+        message.setAttribute("role", "alert");
+        projectList.setAttribute("aria-busy", "false");
+      }
+
+      function makeElement(tag, className, text) {
+        const element = document.createElement(tag);
+        element.className = className;
+        element.textContent = text;
+        return element;
+      }
+
+      function renderProject(project) {
+        const card = document.createElement("article");
+        card.className = "project-card";
+
+        const heading = makeElement("h2", "project-name", project.name);
+        const owner = makeElement(
+          "p",
+          "project-owner",
+          project.owner,
+        );
+        const status = makeElement(
+          "span",
+          "project-status",
+          project.status,
+        );
+        const priority = makeElement(
+          "span",
+          "project-priority",
+          project.priority,
+        );
+        const activity = makeElement(
+          "p",
+          "project-activity",
+          project.recentActivity,
+        );
+
+        status.dataset.status = project.status.toLowerCase().replace(/\s+/g, "-");
+        priority.dataset.priority = project.priority.toLowerCase();
+
+        const badges = document.createElement("div");
+        badges.className = "project-badges";
+        const statusLabel = document.createElement("div");
+        statusLabel.className = "project-field";
+        statusLabel.append(makeElement("span", "field-label", "Status"), status);
+        const priorityLabel = document.createElement("div");
+        priorityLabel.className = "project-field";
+        priorityLabel.append(
+          makeElement("span", "field-label", "Priority"),
+          priority,
+        );
+        badges.append(statusLabel, priorityLabel);
+
+        card.append(heading, owner, badges, activity);
+        return card;
+      }
+
+      async function loadProjects() {
+        try {
+          const response = await fetch("project-data.json");
+          if (!response.ok) {
+            throw new Error(`Request failed (${response.status})`);
+          }
+
+          const data = await response.json();
+          if (!data || !Array.isArray(data.projects)) {
+            throw new Error("The project data does not contain a projects list.");
+          }
+          if (data.projects.length === 0) {
+            setError("No projects are available yet.");
+            return;
+          }
+
+          const requiredFields = [
+            "name",
+            "owner",
+            "status",
+            "recentActivity",
+            "priority",
+          ];
+          const invalidProject = data.projects.find(
+            (project) =>
+              !project ||
+              requiredFields.some(
+                (field) =>
+                  typeof project[field] !== "string" ||
+                  project[field].trim() === "",
+              ),
+          );
+          if (invalidProject) {
+            throw new Error("One or more projects are missing required details.");
+          }
+
+          const cards = data.projects.map(renderProject);
+          projectList.replaceChildren(...cards);
+          message.textContent = `${cards.length} projects`;
+          projectList.setAttribute("aria-busy", "false");
+        } catch (error) {
+          console.error("Unable to load Project Pulse data:", error);
+          setError(
+            "Project data couldn't be loaded. Check that project-data.json is available, then refresh the page.",
+          );
+        }
+      }
+
+      loadProjects();
+    </script>
+  </body>
+</html>
